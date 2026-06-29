@@ -254,31 +254,6 @@
     border-top: 1px solid #f0f0f0;
   }
 
-  /* WV TRACKER */
-  .tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .tracker-table th {
-    background: var(--akzent);
-    color: white;
-    padding: 9px 10px;
-    text-align: left;
-  }
-  .tracker-table td { padding: 8px 10px; border-bottom: 1px solid #e0e0e0; }
-  .tracker-table tr:nth-child(even) td { background: var(--grau); }
-
-  .ampel-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-  .ampel-badge {
-    display: flex; align-items: center; gap: 8px;
-    background: white;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 13px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-  }
-  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
-  .dot-rot { background: var(--rot); }
-  .dot-gelb { background: #F9E547; }
-  .dot-gruen { background: var(--gruen); }
-
   /* SOFORTMASSNAHMEN */
   .checklist { list-style: none; }
   .checklist li {
@@ -332,7 +307,6 @@
   <a href="#regelung">Regelung</a>
   <a href="#entscheidungsbaum">Entscheidungsbaum</a>
   <a href="#stufenplan">Stufenplan</a>
-  <a href="#tracker">WV-Tracker</a>
   <a href="#naechste-schritte">Nächste Schritte</a>
   <a href="#downloads">Downloads</a>
 </nav>
@@ -512,7 +486,7 @@
             <div class="stufe-nr">2</div>
             <div>
               <div class="stufe-title">Sichtbarkeit herstellen</div>
-              <div class="stufe-zeit">1–2 Wochen · Excel / Whiteboard</div>
+              <div class="stufe-zeit">1–2 Wochen · Tagesstruktur</div>
             </div>
           </div>
           <div class="stufe-toggle">+</div>
@@ -520,9 +494,9 @@
         <div class="stufe-body">
           <ul>
             <li>Tägliche Vertretungsliste: wer ist abwesend, wer vertritt, seit wann</li>
-            <li>WV-Tracker (Excel): offene WV, angefordertes Dokument, Eingangsdatum</li>
-            <li>Posteingangs-Datum konsequent stempeln → macht ältestes Poststück objektiv nachvollziehbar</li>
-            <li>Ampelstatus im Tracker: offen / Dokument erwartet / eingegangen / erledigt</li>
+            <li>WV-Disziplin in SAP: WV gezielt nach Eingang prüfen, nicht nur im Rückstand abarbeiten</li>
+            <li>Posteingangs-Datum konsequent erfassen → macht ältestes Poststück objektiv nachvollziehbar</li>
+            <li>Bei Posteingang sofort prüfen: Ist es das tatsächlich angeforderte Dokument?</li>
           </ul>
           <div class="stufe-ziel" style="color:var(--akzent);">Ziel: Fehler werden sichtbar bevor sie eskalieren. Niemand kann sagen "hab ich nicht gesehen".</div>
         </div>
@@ -597,52 +571,9 @@
     </div>
   </section>
 
-  <!-- WV TRACKER -->
-  <section id="tracker">
-    <h2>5. WV-Tracker — Aufbau & Nutzung</h2>
-    <p style="margin-bottom:16px; font-size:14px;">Der WV-Tracker (Excel-Datei unter Downloads) ist das zentrale Werkzeug für Stufe 2.</p>
-
-    <table class="tracker-table">
-      <thead>
-        <tr>
-          <th>Feld</th>
-          <th>Inhalt</th>
-          <th>Wer pflegt es?</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>WV-Datum</strong></td><td>Datum der gesetzten Wiedervorlage</td><td>SB der die WV setzt</td></tr>
-        <tr><td><strong>Fall-Nr. (SAP)</strong></td><td>SAP-Schadennummer</td><td>SB</td></tr>
-        <tr><td><strong>SB zuständig</strong></td><td>Buchstabe des zuständigen SB</td><td>SB / Vertreter</td></tr>
-        <tr><td><strong>SB Vertreter</strong></td><td>Wer vertritt aktuell?</td><td>Vertreter</td></tr>
-        <tr><td><strong>Art des Falls</strong></td><td>Neuschaden / Folge / Regress / WV</td><td>SB</td></tr>
-        <tr><td><strong>Angefordertes Dokument</strong></td><td>Was wurde angefordert?</td><td>SB</td></tr>
-        <tr><td><strong>Eingang erwartet bis</strong></td><td>Realistischer Eingangstermin</td><td>SB</td></tr>
-        <tr><td><strong>Dokument eingegangen?</strong></td><td>JA / NEIN / TEILWEISE</td><td>SB beim Sichten der Post</td></tr>
-        <tr><td><strong>Dokument korrekt?</strong></td><td>Ist es tatsächlich das Angeforderte?</td><td>SB beim Prüfen</td></tr>
-        <tr><td><strong>Status</strong></td><td>Offen / In Bearbeitung / Erledigt</td><td>SB</td></tr>
-      </tbody>
-    </table>
-
-    <h3>Ampellogik</h3>
-    <div class="ampel-row">
-      <div class="ampel-badge"><div class="dot dot-rot"></div> Überfällig — sofort handeln</div>
-      <div class="ampel-badge"><div class="dot dot-gelb"></div> Läuft — Frist noch offen</div>
-      <div class="ampel-badge"><div class="dot dot-gruen"></div> Dokument bestätigt — erledigen</div>
-    </div>
-
-    <h3 style="margin-top:20px;">Tagesablauf mit Tracker</h3>
-    <ul class="regel-list" style="background:var(--grau); border-radius:6px; overflow:hidden;">
-      <li><strong>Morgens (10 Min.)</strong> — WV-Tracker öffnen → rote/gelbe Einträge prüfen → neue Post mit offenen WV abgleichen</li>
-      <li><strong>Bei Posteingang</strong> — Dokument prüfen: Ist es das Angeforderte? → Status im Tracker aktualisieren</li>
-      <li><strong>Bei Abwesenheit</strong> — Offene WV-Einträge an Vertreter übergeben</li>
-      <li><strong>Wochenabschluss</strong> — Alle offenen WV der nächsten Woche reviewen, fehlende Dokumente nachhaken</li>
-    </ul>
-  </section>
-
   <!-- NÄCHSTE SCHRITTE -->
   <section id="naechste-schritte">
-    <h2>6. Nächste Schritte</h2>
+    <h2>5. Nächste Schritte</h2>
 
     <div class="kern-box" style="margin-bottom:20px;">
       Stufe 1 und 2 sind sofort umsetzbar, kosten nichts und lösen schätzungsweise 60–70% der aktuellen Probleme.
@@ -652,23 +583,23 @@
     <ul class="checklist sofort" style="border-radius:6px; overflow:hidden; margin-bottom:16px;">
       <li>Entscheidungsbaum ausdrucken → an jeden SB verteilen</li>
       <li>Team-Briefing ansetzen: 30 Min., 2–3 Praxis-Fallbeispiele durchgehen</li>
-      <li>WV-Tracker (Excel) einführen → ab sofort alle neuen WV eintragen</li>
-      <li>Posteingangs-Datum konsequent stempeln / im SAP erfassen</li>
+      <li>Posteingangs-Datum konsequent in SAP erfassen</li>
+      <li>WV-Disziplin einführen: täglich aktiv prüfen, nicht nur im Rückstand</li>
       <li>Zweifelsfall-Anker klären: Wer entscheidet bei Unklarheit? (Teamlead benennen)</li>
     </ul>
 
     <h3>Mittelfristig (4–8 Wochen)</h3>
     <ul class="checklist mittel" style="border-radius:6px; overflow:hidden;">
-      <li>WV-Tracker-Nutzung auswerten: Wo entstehen die meisten roten Einträge?</li>
       <li>Routinen etablieren: Morgenritual und Wochenabschluss zur Pflicht machen</li>
       <li>Vertretungsübergabe-Zettel als Standard-Template einführen</li>
-      <li>Prüfen ob Power Automate / SharePoint für automatische Erinnerungen nutzbar</li>
+      <li>Prüfen welche SAP-Funktionen für automatische WV-Erinnerungen nutzbar sind</li>
+      <li>Auswertung: Wo entstehen die meisten Fehler? → Schwachstellen gezielt angehen</li>
     </ul>
   </section>
 
   <!-- DOWNLOADS -->
   <section id="downloads">
-    <h2>7. Downloads</h2>
+    <h2>6. Downloads</h2>
     <p style="margin-bottom:12px; font-size:14px;">Alle Dokumente zum direkten Einsatz:</p>
     <div class="download-grid">
       <a href="Konzept_Vertretungsregelung.pdf" class="download-btn" download>
@@ -676,13 +607,6 @@
         <div>
           <div>Konzept (PDF)</div>
           <div style="font-weight:normal; font-size:12px; opacity:0.8;">Vollständige Präsentation · 8 Seiten</div>
-        </div>
-      </a>
-      <a href="WV-Tracker_Vertretung.xlsx" class="download-btn" download>
-        <span class="icon">📊</span>
-        <div>
-          <div>WV-Tracker (Excel)</div>
-          <div style="font-weight:normal; font-size:12px; opacity:0.8;">Tracker mit Ampel-Automatik · 4 Sheets</div>
         </div>
       </a>
       <a href="Postverteilung - Vertretungspost.pdf" class="download-btn" style="background:var(--dunkelgrau);" download>
