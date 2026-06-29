@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KFZ Schadenbearbeitung – Optimierung Vertretungsregelung</title>
+<style>
+  :root {
+    --blau: #1B3A6B;
+    --hellblau: #D6E4F0;
+    --akzent: #2E86C1;
+    --grau: #F2F3F4;
+    --dunkelgrau: #566573;
+    --rot: #C0392B;
+    --gruen: #1E8449;
+    --orange: #D35400;
+    --hellrot: #FADBD8;
+    --hellgruen: #EAFAF1;
+    --hellgelb: #FEF9E7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    color: #2C3E50;
+    background: #f5f7fa;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    background: var(--blau);
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  nav a {
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 18px;
+    font-size: 13px;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    transition: background 0.2s;
+  }
+  nav a:hover { background: var(--akzent); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--blau) 60%, var(--akzent));
+    color: white;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 28px; margin-bottom: 10px; }
+  .hero p { font-size: 15px; opacity: 0.85; max-width: 640px; margin: 0 auto 24px; }
+  .hero-meta {
+    display: inline-flex;
+    gap: 24px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 13px;
+  }
+
+  /* MAIN */
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
+
+  section { margin-bottom: 48px; }
+
+  h2 {
+    font-size: 20px;
+    color: var(--blau);
+    border-left: 4px solid var(--akzent);
+    padding-left: 12px;
+    margin-bottom: 20px;
+  }
+  h3 {
+    font-size: 15px;
+    color: var(--akzent);
+    margin: 18px 0 8px;
+  }
+
+  /* PROBLEM CARDS */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .problem-grid { grid-template-columns: 1fr; } }
+
+  .problem-card {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .problem-card .card-header {
+    padding: 12px 16px;
+    font-weight: bold;
+    font-size: 14px;
+    color: white;
+  }
+  .problem-card .card-body { padding: 14px 16px; background: white; }
+  .problem-card .card-footer {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-style: italic;
+  }
+  .card-rot .card-header { background: var(--rot); }
+  .card-rot .card-footer { background: var(--hellrot); color: var(--rot); }
+  .card-orange .card-header { background: var(--orange); }
+  .card-orange .card-footer { background: var(--hellgelb); color: var(--orange); }
+
+  .kern-box {
+    background: var(--hellblau);
+    border: 2px solid var(--blau);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-weight: bold;
+    color: var(--blau);
+    margin-top: 16px;
+  }
+
+  /* REGELUNG */
+  .regel-block { margin-bottom: 12px; border-radius: 6px; overflow: hidden; }
+  .regel-header {
+    padding: 9px 14px;
+    font-weight: bold;
+    font-size: 14px;
+    color: white;
+  }
+  .regel-list { background: var(--grau); }
+  .regel-list li {
+    padding: 7px 14px 7px 28px;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 14px;
+    list-style: none;
+    position: relative;
+  }
+  .regel-list li::before { content: "→"; position: absolute; left: 10px; color: var(--dunkelgrau); }
+  .regel-list li:last-child { border-bottom: none; }
+
+  /* ENTSCHEIDUNGSBAUM */
+  .tree { font-size: 14px; }
+  .tree-start {
+    background: var(--akzent);
+    color: white;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+  .tree-frage {
+    background: var(--hellblau);
+    border: 2px solid var(--akzent);
+    border-radius: 6px;
+    padding: 11px 16px;
+    font-weight: bold;
+    color: var(--blau);
+    margin: 12px 0 8px;
+  }
+  .tree-branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .tree-branch {
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: white;
+    line-height: 1.5;
+  }
+  .tree-branch strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .branch-ja { background: var(--rot); }
+  .branch-nein { background: var(--gruen); }
+  .branch-ns { background: var(--gruen); }
+  .branch-fp { background: var(--akzent); }
+
+  .tree-aktion {
+    border-radius: 6px;
+    padding: 11px 16px;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 8px 0;
+  }
+  .aktion-orange { background: var(--orange); }
+  .aktion-blau { background: var(--blau); }
+
+  .tree-hinweis {
+    background: var(--grau);
+    border-left: 3px solid var(--dunkelgrau);
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--dunkelgrau);
+    font-style: italic;
+    margin: 6px 0 12px;
+  }
+
+  .tree-divider {
+    border: none;
+    border-top: 1px dashed #ccc;
+    margin: 16px 0;
+  }
+
+  /* STUFENPLAN */
+  .stufen { display: flex; flex-direction: column; gap: 8px; }
+  .stufe { border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .stufe-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stufe-header-left { display: flex; align-items: center; gap: 10px; }
+  .stufe-nr {
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 13px;
+    flex-shrink: 0;
+  }
+  .stufe-title { font-weight: bold; font-size: 15px; }
+  .stufe-zeit { font-size: 12px; opacity: 0.85; }
+  .stufe-toggle { font-size: 18px; transition: transform 0.2s; }
+  .stufe-body {
+    background: white;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .stufe-body.open { max-height: 600px; }
+  .stufe-body ul { list-style: none; padding: 12px 16px; }
+  .stufe-body ul li {
+    padding: 5px 0 5px 20px;
+    position: relative;
+    font-size: 14px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .stufe-body ul li::before { content: "→"; position: absolute; left: 0; color: var(--dunkelgrau); }
+  .stufe-body ul li:last-child { border-bottom: none; }
+  .stufe-ziel {
+    padding: 8px 16px 12px;
+    font-size: 13px;
+    font-style: italic;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  /* WV TRACKER */
+  .tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tracker-table th {
+    background: var(--akzent);
+    color: white;
+    padding: 9px 10px;
+    text-align: left;
+  }
+  .tracker-table td { padding: 8px 10px; border-bottom: 1px solid #e0e0e0; }
+  .tracker-table tr:nth-child(even) td { background: var(--grau); }
+
+  .ampel-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .ampel-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: white;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .dot-rot { background: var(--rot); }
+  .dot-gelb { background: #F9E547; }
+  .dot-gruen { background: var(--gruen); }
+
+  /* SOFORTMASSNAHMEN */
+  .checklist { list-style: none; }
+  .checklist li {
+    padding: 9px 12px 9px 36px;
+    position: relative;
+    border-bottom: 1px solid #e8e8e8;
+    font-size: 14px;
+  }
+  .checklist li::before {
+    content: "☐";
+    position: absolute; left: 10px;
+    font-size: 16px;
+    color: var(--gruen);
+  }
+  .checklist.sofort li { background: var(--hellgruen); }
+  .checklist.mittel li { background: var(--grau); }
+  .checklist li:last-child { border-bottom: none; }
+
+  /* DOWNLOADS */
+  .download-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .download-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--blau);
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .download-btn:hover { background: var(--akzent); }
+  .download-btn .icon { font-size: 20px; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--dunkelgrau);
+    border-top: 1px solid #e0e0e0;
+  }
+
+  p { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#probleme">Probleme</a>
+  <a href="#regelung">Regelung</a>
+  <a href="#entscheidungsbaum">Entscheidungsbaum</a>
+  <a href="#stufenplan">Stufenplan</a>
+  <a href="#tracker">WV-Tracker</a>
+  <a href="#naechste-schritte">Nächste Schritte</a>
+  <a href="#downloads">Downloads</a>
+</nav>
+
+<div class="hero">
+  <h1>KFZ Schadenbearbeitung</h1>
+  <p>Optimierung der Vertretungsregelung & Wiedervorlage-Prozess — Konzept & Stufenplan</p>
+  <div class="hero-meta">
+    <span>📂 KFZ Schadenbearbeitung</span>
+    <span>📅 Juni 2026</span>
+    <span>🔧 SAP-Umgebung</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- PROBLEME -->
+  <section id="probleme">
+    <h2>1. Ausgangssituation & Herausforderungen</h2>
+    <p>Versicherungsgesellschaft, Abteilung KFZ Schadenbearbeitung. Sachbearbeiter (SB) sind nach <strong>Buchstabe und Regiongebiet</strong> organisiert und bearbeiten Fälle über <strong>SAP</strong>. Bei Abwesenheit gilt ein definierter Leitfaden — der in der Praxis nicht konsequent angewendet wird.</p>
+
+    <div class="problem-grid" style="margin-top:16px;">
+      <div class="problem-card card-rot">
+        <div class="card-header">⚠ Problem 1 — Wiedervorlagen werden ignoriert</div>
+        <div class="card-body">
+          <p>SB bearbeiten Wiedervorlagen nur im allgemeinen Rückstand — ohne zu prüfen, ob das tatsächlich angeforderte Dokument eingegangen ist. Eingehende Post wird nicht mit der offenen WV abgeglichen.</p>
+        </div>
+        <div class="card-footer">Folge: Angeforderte Unterlagen liegen ein, aber niemand reagiert. Fälle stagnieren.</div>
+      </div>
+      <div class="problem-card card-orange">
+        <div class="card-header">⚠ Problem 2 — Falsche Zuordnung nach Urlaub</div>
+        <div class="card-body">
+          <p>Wenn SB X im Urlaub war und ein Fall bei SB Y liegt: laut Regelung müsste SB X übernehmen, sofern er das älteste Poststück hat. In der Praxis verbleibt der Fall bei Y.</p>
+        </div>
+        <div class="card-footer">Folge: Ungleiche Lastverteilung, Regelungsverstösse, Frustration im Team.</div>
+      </div>
+    </div>
+
+    <div class="kern-box">
+      Kernproblem: Der Leitfaden ist inhaltlich korrekt — aber er lebt im Kopf der SB statt im System. Unter Zeitdruck werden Regeln vereinfacht oder vergessen.
+    </div>
+  </section>
+
+  <!-- REGELUNG -->
+  <section id="regelung">
+    <h2>2. Aktuelle Regelung (Zusammenfassung)</h2>
+
+    <div class="regel-block">
+      <div class="regel-header" style="background:var(--akzent);">Wiedervorlage</div>
+      <ul class="regel-list">
+        <li>Schriftstück bereits beim Vertreter SB XY → WV auf SB XY 1–2 Wochen verlegen (nicht gleicher Tag!), Hinweis: in RS SB XY</li>
+        <li>Schriftstück noch beim vertretenen SB → WV auf vertretenen SB, Hinweis: in RS SB 89.. (nicht gleicher Tag!)</li>
+      </ul>
+    </div>
+
+    <div class="regel-block">
+      <div class="regel-header" style="background:var(--gruen);">Neuschäden</div>
+      <ul class="regel-list">
+        <li>Wer DEAS oder Abgabe-Schaden hat = Vertreter (bekommt WV, Notiz etc.)</li>
+        <li>Erstbearbeitung endet mit: Rücklauf TND / Erstellung EBB / in Kasko wenn PWS benannt</li>
+        <li>WV "RR VN bzw Ast" → ebenfalls vom Vertreter bearbeitet</li>
+        <li>Nur schriftlich gemeldete NS: ältestes Poststück (GDV Anfrage, Wildbescheinigung…) = Vertreter</li>
+        <li>Vertretungs-NS in Erstbearbeitung → gehört dem Vertreter (auch wenn Folgepost)</li>
+        <li>Auf automatische WV achten (Vorschaden, HIS etc.)</li>
+      </ul>
+    </div>
+
+    <div class="regel-block">
+      <div class="regel-header" style="background:var(--blau);">Folgebearbeitung</div>
+      <ul class="regel-list">
+        <li>Ältestes Poststück = Vertreter → erhält alle weiteren Poststücke</li>
+        <li>Hat Vertretener noch das älteste → zählt das Zweitälteste usw.</li>
+        <li>Abwesendem darf nichts in den Postkorb geschoben werden (Zeitpunkt der Verteilung zählt)</li>
+        <li>Wer am Telefon "Vorziehen" zusagt → muss Fall auch bearbeiten (nur für Schäden im RS des Abwesenden)</li>
+        <li>CE / Rechnungsprüfungen → immer der SB, der sie in die Prüfung gegeben hat (auch bei Buchstabenwechsel)</li>
+        <li>Teilfallakten → getrennt betrachten</li>
+      </ul>
+    </div>
+
+    <div class="regel-block">
+      <div class="regel-header" style="background:var(--dunkelgrau);">Regresse & Postverteilung</div>
+      <ul class="regel-list">
+        <li>Regresse: Immer durch zuständigen SB, egal ob an- oder abwesend — WV darf verlegt werden</li>
+        <li>Postverteilung: Erster Schwung Post muss bis zur Mittagspause verteilt sein (Ausnahme: Sandra)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ENTSCHEIDUNGSBAUM -->
+  <section id="entscheidungsbaum">
+    <h2>3. Entscheidungsbaum — Was tue ich mit diesem Poststück?</h2>
+    <p style="margin-bottom:16px; color:var(--dunkelgrau); font-size:14px;">Schnellreferenz für den täglichen Einsatz. Jeden Morgen vor der Postbearbeitung durchgehen.</p>
+
+    <div class="tree">
+      <div class="tree-start">START: Ein Poststück liegt vor</div>
+
+      <div class="tree-frage">? Ist der zuständige SB abwesend?</div>
+      <div class="tree-branches">
+        <div class="tree-branch branch-nein">
+          <strong>NEIN</strong>
+          SB bearbeitet selbst → normaler Workflow
+        </div>
+        <div class="tree-branch branch-ja">
+          <strong>JA</strong>
+          Vertretungsregeln anwenden → weiter unten
+        </div>
+      </div>
+
+      <hr class="tree-divider">
+
+      <div class="tree-frage">? Neuschaden oder Folgepost?</div>
+      <div class="tree-branches">
+        <div class="tree-branch branch-ns">
+          <strong>NEUSCHADEN</strong>
+          Wer hat DEAS / Abgabe-Schaden? → Das ist der Vertreter<br><br>
+          Nur schriftlich gemeldet: Wer das älteste Poststück hat, bekommt den NS<br><br>
+          Automatische WV prüfen! (HIS, Vorschaden)
+        </div>
+        <div class="tree-branch branch-fp">
+          <strong>FOLGEPOST</strong>
+          Wer das älteste Poststück hat = Vertreter → bekommt alle weiteren Poststücke<br><br>
+          Hat Vertretener noch das älteste? → Zweitältestes zählt<br><br>
+          Abwesendem NICHTS zuschieben! (Zeitpunkt der Verteilung zählt)
+        </div>
+      </div>
+
+      <hr class="tree-divider">
+
+      <div class="tree-frage">? Ist es eine WV mit angefordertem Dokument?</div>
+      <div class="tree-aktion aktion-orange">
+        Dokument prüfen: Ist es tatsächlich das Angeforderte?<br>
+        JA → WV erledigen &nbsp;|&nbsp; NEIN → Erneut anfordern, neue WV setzen (1–2 Wochen, nicht gleicher Tag!)
+      </div>
+      <div class="tree-hinweis">WV immer mit Hinweis "in RS SB XY" versehen</div>
+
+      <hr class="tree-divider">
+
+      <div class="tree-frage">? Ist es ein Regress?</div>
+      <div class="tree-aktion aktion-blau">
+        Immer durch zuständigen SB — egal ob an- oder abwesend. WV darf verlegt werden.
+      </div>
+    </div>
+  </section>
+
+  <!-- STUFENPLAN -->
+  <section id="stufenplan">
+    <h2>4. Stufenplan — Von manuell zu systematisch</h2>
+    <p style="margin-bottom:20px; font-size:14px; color:var(--dunkelgrau);">Klick auf eine Stufe zum Aufklappen.</p>
+
+    <div class="stufen">
+
+      <div class="stufe">
+        <div class="stufe-header" style="background:var(--gruen);" onclick="toggleStufe(this)">
+          <div class="stufe-header-left">
+            <div class="stufe-nr">1</div>
+            <div>
+              <div class="stufe-title">Klarheit schaffen</div>
+              <div class="stufe-zeit">Sofort · kein Tool nötig</div>
+            </div>
+          </div>
+          <div class="stufe-toggle">+</div>
+        </div>
+        <div class="stufe-body">
+          <ul>
+            <li>Leitfaden in Entscheidungsbaum umwandeln (siehe Abschnitt 3)</li>
+            <li>Einmaliges Team-Briefing mit konkreten Fallbeispielen</li>
+            <li>Zweifelsfall-Anker definieren: Bei Unklarheit entscheidet Teamlead</li>
+            <li>Schriftliche Kurzfassung der Regeln an jeden SB verteilen</li>
+          </ul>
+          <div class="stufe-ziel" style="color:var(--gruen);">Ziel: Alle haben dasselbe Regelverständnis. Fehler aus Unwissenheit entfallen.</div>
+        </div>
+      </div>
+
+      <div class="stufe">
+        <div class="stufe-header" style="background:var(--akzent);" onclick="toggleStufe(this)">
+          <div class="stufe-header-left">
+            <div class="stufe-nr">2</div>
+            <div>
+              <div class="stufe-title">Sichtbarkeit herstellen</div>
+              <div class="stufe-zeit">1–2 Wochen · Excel / Whiteboard</div>
+            </div>
+          </div>
+          <div class="stufe-toggle">+</div>
+        </div>
+        <div class="stufe-body">
+          <ul>
+            <li>Tägliche Vertretungsliste: wer ist abwesend, wer vertritt, seit wann</li>
+            <li>WV-Tracker (Excel): offene WV, angefordertes Dokument, Eingangsdatum</li>
+            <li>Posteingangs-Datum konsequent stempeln → macht ältestes Poststück objektiv nachvollziehbar</li>
+            <li>Ampelstatus im Tracker: offen / Dokument erwartet / eingegangen / erledigt</li>
+          </ul>
+          <div class="stufe-ziel" style="color:var(--akzent);">Ziel: Fehler werden sichtbar bevor sie eskalieren. Niemand kann sagen "hab ich nicht gesehen".</div>
+        </div>
+      </div>
+
+      <div class="stufe">
+        <div class="stufe-header" style="background:var(--orange);" onclick="toggleStufe(this)">
+          <div class="stufe-header-left">
+            <div class="stufe-nr">3</div>
+            <div>
+              <div class="stufe-title">Routinen einbauen</div>
+              <div class="stufe-zeit">Laufend · Verhaltensänderung</div>
+            </div>
+          </div>
+          <div class="stufe-toggle">+</div>
+        </div>
+        <div class="stufe-body">
+          <ul>
+            <li>10-Min. Morgenritual: zuerst WV-Liste, dann neue Post</li>
+            <li>Wochenabschluss-Check: offene WV der nächsten Woche reviewen</li>
+            <li>Vertretungsübergabe-Zettel bei jeder Abwesenheit (offene Fälle, was erwartet wird)</li>
+            <li>Verbindliche Übergabe vor Urlaub an Vertreter</li>
+          </ul>
+          <div class="stufe-ziel" style="color:var(--orange);">Ziel: Die richtigen Verhaltensweisen werden automatisch — unabhängig von Tagesform.</div>
+        </div>
+      </div>
+
+      <div class="stufe">
+        <div class="stufe-header" style="background:var(--blau);" onclick="toggleStufe(this)">
+          <div class="stufe-header-left">
+            <div class="stufe-nr">4</div>
+            <div>
+              <div class="stufe-title">Einfaches Tool</div>
+              <div class="stufe-zeit">Mittelfristig · Office 365</div>
+            </div>
+          </div>
+          <div class="stufe-toggle">+</div>
+        </div>
+        <div class="stufe-body">
+          <ul>
+            <li>SharePoint-Liste oder Excel mit Dropdown-Status für alle sichtbar</li>
+            <li>Outlook-Aufgaben oder Teams-Kanal für Vertretungsfälle</li>
+            <li>Power Automate: automatische Erinnerung wenn WV-Datum erreicht</li>
+            <li>Dashboard: offene WV pro SB, Vertretungslast im Vergleich</li>
+          </ul>
+          <div class="stufe-ziel" style="color:var(--blau);">Ziel: Das System erinnert den Menschen — nicht umgekehrt.</div>
+        </div>
+      </div>
+
+      <div class="stufe">
+        <div class="stufe-header" style="background:var(--dunkelgrau);" onclick="toggleStufe(this)">
+          <div class="stufe-header-left">
+            <div class="stufe-nr">5</div>
+            <div>
+              <div class="stufe-title">SAP-Integration</div>
+              <div class="stufe-zeit">Langfristig · IT-Projekt</div>
+            </div>
+          </div>
+          <div class="stufe-toggle">+</div>
+        </div>
+        <div class="stufe-body">
+          <ul>
+            <li>Automatische Zuweisung basierend auf Poststück-Datum in SAP</li>
+            <li>WV erst abschliessbar wenn Dokument aktiv als korrekt bestätigt</li>
+            <li>Rückkehr-Protokoll: SAP zeigt Urlauber bei Rückkehr alle offenen Fälle</li>
+            <li>Lastverteilung messbar und transparent pro SB</li>
+          </ul>
+          <div class="stufe-ziel" style="color:var(--dunkelgrau);">Ziel: Die Regellogik lebt im System, nicht im Kopf der Mitarbeiter.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- WV TRACKER -->
+  <section id="tracker">
+    <h2>5. WV-Tracker — Aufbau & Nutzung</h2>
+    <p style="margin-bottom:16px; font-size:14px;">Der WV-Tracker (Excel-Datei unter Downloads) ist das zentrale Werkzeug für Stufe 2.</p>
+
+    <table class="tracker-table">
+      <thead>
+        <tr>
+          <th>Feld</th>
+          <th>Inhalt</th>
+          <th>Wer pflegt es?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>WV-Datum</strong></td><td>Datum der gesetzten Wiedervorlage</td><td>SB der die WV setzt</td></tr>
+        <tr><td><strong>Fall-Nr. (SAP)</strong></td><td>SAP-Schadennummer</td><td>SB</td></tr>
+        <tr><td><strong>SB zuständig</strong></td><td>Buchstabe des zuständigen SB</td><td>SB / Vertreter</td></tr>
+        <tr><td><strong>SB Vertreter</strong></td><td>Wer vertritt aktuell?</td><td>Vertreter</td></tr>
+        <tr><td><strong>Art des Falls</strong></td><td>Neuschaden / Folge / Regress / WV</td><td>SB</td></tr>
+        <tr><td><strong>Angefordertes Dokument</strong></td><td>Was wurde angefordert?</td><td>SB</td></tr>
+        <tr><td><strong>Eingang erwartet bis</strong></td><td>Realistischer Eingangstermin</td><td>SB</td></tr>
+        <tr><td><strong>Dokument eingegangen?</strong></td><td>JA / NEIN / TEILWEISE</td><td>SB beim Sichten der Post</td></tr>
+        <tr><td><strong>Dokument korrekt?</strong></td><td>Ist es tatsächlich das Angeforderte?</td><td>SB beim Prüfen</td></tr>
+        <tr><td><strong>Status</strong></td><td>Offen / In Bearbeitung / Erledigt</td><td>SB</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Ampellogik</h3>
+    <div class="ampel-row">
+      <div class="ampel-badge"><div class="dot dot-rot"></div> Überfällig — sofort handeln</div>
+      <div class="ampel-badge"><div class="dot dot-gelb"></div> Läuft — Frist noch offen</div>
+      <div class="ampel-badge"><div class="dot dot-gruen"></div> Dokument bestätigt — erledigen</div>
+    </div>
+
+    <h3 style="margin-top:20px;">Tagesablauf mit Tracker</h3>
+    <ul class="regel-list" style="background:var(--grau); border-radius:6px; overflow:hidden;">
+      <li><strong>Morgens (10 Min.)</strong> — WV-Tracker öffnen → rote/gelbe Einträge prüfen → neue Post mit offenen WV abgleichen</li>
+      <li><strong>Bei Posteingang</strong> — Dokument prüfen: Ist es das Angeforderte? → Status im Tracker aktualisieren</li>
+      <li><strong>Bei Abwesenheit</strong> — Offene WV-Einträge an Vertreter übergeben</li>
+      <li><strong>Wochenabschluss</strong> — Alle offenen WV der nächsten Woche reviewen, fehlende Dokumente nachhaken</li>
+    </ul>
+  </section>
+
+  <!-- NÄCHSTE SCHRITTE -->
+  <section id="naechste-schritte">
+    <h2>6. Nächste Schritte</h2>
+
+    <div class="kern-box" style="margin-bottom:20px;">
+      Stufe 1 und 2 sind sofort umsetzbar, kosten nichts und lösen schätzungsweise 60–70% der aktuellen Probleme.
+    </div>
+
+    <h3>Sofortmassnahmen (diese Woche)</h3>
+    <ul class="checklist sofort" style="border-radius:6px; overflow:hidden; margin-bottom:16px;">
+      <li>Entscheidungsbaum ausdrucken → an jeden SB verteilen</li>
+      <li>Team-Briefing ansetzen: 30 Min., 2–3 Praxis-Fallbeispiele durchgehen</li>
+      <li>WV-Tracker (Excel) einführen → ab sofort alle neuen WV eintragen</li>
+      <li>Posteingangs-Datum konsequent stempeln / im SAP erfassen</li>
+      <li>Zweifelsfall-Anker klären: Wer entscheidet bei Unklarheit? (Teamlead benennen)</li>
+    </ul>
+
+    <h3>Mittelfristig (4–8 Wochen)</h3>
+    <ul class="checklist mittel" style="border-radius:6px; overflow:hidden;">
+      <li>WV-Tracker-Nutzung auswerten: Wo entstehen die meisten roten Einträge?</li>
+      <li>Routinen etablieren: Morgenritual und Wochenabschluss zur Pflicht machen</li>
+      <li>Vertretungsübergabe-Zettel als Standard-Template einführen</li>
+      <li>Prüfen ob Power Automate / SharePoint für automatische Erinnerungen nutzbar</li>
+    </ul>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section id="downloads">
+    <h2>7. Downloads</h2>
+    <p style="margin-bottom:12px; font-size:14px;">Alle Dokumente zum direkten Einsatz:</p>
+    <div class="download-grid">
+      <a href="Konzept_Vertretungsregelung.pdf" class="download-btn" download>
+        <span class="icon">📄</span>
+        <div>
+          <div>Konzept (PDF)</div>
+          <div style="font-weight:normal; font-size:12px; opacity:0.8;">Vollständige Präsentation · 8 Seiten</div>
+        </div>
+      </a>
+      <a href="WV-Tracker_Vertretung.xlsx" class="download-btn" download>
+        <span class="icon">📊</span>
+        <div>
+          <div>WV-Tracker (Excel)</div>
+          <div style="font-weight:normal; font-size:12px; opacity:0.8;">Tracker mit Ampel-Automatik · 4 Sheets</div>
+        </div>
+      </a>
+      <a href="Postverteilung - Vertretungspost.pdf" class="download-btn" style="background:var(--dunkelgrau);" download>
+        <span class="icon">📋</span>
+        <div>
+          <div>Leitfaden (Original-PDF)</div>
+          <div style="font-weight:normal; font-size:12px; opacity:0.8;">Bestehende Vertretungsregelung</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  KFZ Schadenbearbeitung · Optimierung Vertretungsregelung · Stand Juni 2026
+</footer>
+
+<script>
+  function toggleStufe(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.stufe-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.textContent = isOpen ? '+' : '−';
+    toggle.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(0deg)';
+  }
+
+  // Erste Stufe standardmässig aufklappen
+  document.addEventListener('DOMContentLoaded', () => {
+    const first = document.querySelector('.stufe-header');
+    if (first) toggleStufe(first);
+  });
+</script>
+
+</body>
+</html>
